@@ -286,7 +286,7 @@ Recommended testing scenarios:
 
 M.Sc. Information Technology
 
-GitHub: https://github.com/YOUR_USERNAME
+GitHub: https://github.com/DevVadher
 
 ---
 
