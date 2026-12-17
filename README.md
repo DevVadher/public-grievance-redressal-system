@@ -1,64 +1,205 @@
 # Public Grievance Redressal System
 
-A MERN-stack application for citizens to submit grievances, officers to work on assigned grievances, and administrators to manage users, departments, complaint assignments and records.
+A full-stack web application built using the **MERN Stack** that allows citizens to submit and track public grievances while enabling government officers and administrators to manage and resolve complaints efficiently.
 
-## Main features
+The system provides role-based access, complaint management, officer assignment, document uploads, and email-based password recovery.
 
-- Citizen, Officer and Admin role-based dashboards.
-- Citizen registration and JWT-based login.
-- Protected backend routes with role-based authorization.
-- Citizens can create complaints and view only their own complaints.
-- Officers can view and update only complaints assigned to them.
-- Administrators can create officer accounts, view complaints, assign/unassign officers, manage departments and delete complaints.
-- Complaint document upload (PDF, JPG, PNG; maximum 5 MB).
-- Private complaint-document access checks.
-- Password change and one-time, expiring password-reset links.
-- Frontend authentication state persists across refreshes.
-- Centralized frontend API configuration.
+## Project Overview
 
-## Requirements
+The Public Grievance Redressal System aims to simplify the process of registering, managing, and tracking public complaints through a centralized web platform.
 
-- Node.js 20.19+ (or a compatible current LTS release)
+It provides three types of users:
+
+- **Citizen:** Can register, log in, submit grievances, upload supporting documents, and track complaint status.
+- **Officer:** Can view assigned complaints and update their progress.
+- **Admin:** Can manage officers, departments, and complaint assignments.
+
+## Key Features
+
+### Authentication and Authorization
+- User registration and login.
+- Secure password hashing using bcrypt.
+- JWT-based authentication.
+- Role-based access control for Citizens, Officers, and Admins.
+- Password change and email-based password recovery.
+
+### Citizen Module
+- Submit new grievances.
+- View submitted complaints.
+- Track complaint status.
+- Upload supporting documents.
+- View complaint details and updates.
+
+### Officer Module
+- View assigned complaints.
+- Access complaint details.
+- Update complaint status.
+- Manage assigned grievance progress.
+
+### Admin Module
+- Manage officer accounts.
+- Manage departments.
+- View and manage complaints.
+- Assign complaints to officers.
+- Monitor grievance management activities.
+
+### Additional Features
+- MongoDB database integration.
+- Secure document uploads with file type and size validation.
+- Email notifications and password-reset emails using Nodemailer and SMTP.
+- Protected backend API routes.
+- Responsive frontend interface.
+
+## Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React.js, Vite, CSS |
+| Backend | Node.js, Express.js |
+| Database | MongoDB, Mongoose |
+| Authentication | JWT, bcryptjs |
+| API Communication | Axios, REST APIs |
+| File Uploads | Multer |
+| Email Service | Nodemailer, SMTP |
+| Development Tools | VS Code, Postman, Git, GitHub |
+
+## Project Structure
+
+```text
+Public-Grievance-Redressal-System/
+│
+├── Backend/
+│   ├── config/
+│   ├── controller/
+│   ├── middleware/
+│   ├── model/
+│   ├── routes/
+│   ├── uploads/
+│   ├── .env.example
+│   ├── package.json
+│   └── server.js
+│
+├── Frontend/
+│   ├── public/
+│   ├── src/
+│   ├── .env.example
+│   ├── package.json
+│   └── vite.config.js
+│
+├── docs/
+├── .gitignore
+└── README.md
+```
+
+## Installation and Setup
+
+### Prerequisites
+
+Make sure you have installed:
+
+- Node.js (20.19 or newer recommended)
 - npm
-- MongoDB local instance or MongoDB Atlas database
+- MongoDB (local installation or MongoDB Atlas)
+- Git
 
-## Setup
+### 1. Clone the Repository
 
-### 1. Backend
+```bash
+git clone https://github.com/DevVadher/public-grievance-redressal-system.git
+```
+
+Navigate to the project directory:
+
+```bash
+cd public-grievance-redressal-system
+```
+
+### 2. Backend Setup
+
+Navigate to the Backend folder:
 
 ```bash
 cd Backend
+```
+
+Install dependencies:
+
+```bash
 npm install
 ```
 
-Copy `Backend/.env.example` to `Backend/.env` and set your own values:
+Create a `.env` file by copying the example:
+
+**Windows PowerShell:**
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Configure your environment variables:
 
 ```env
 PORT=5000
 MONGO_URI=mongodb://127.0.0.1:27017/grievance_system
-JWT_SECRET=use_a_long_random_secret_value
+JWT_SECRET=your_long_random_secret
 CLIENT_URL=http://localhost:5173
 NODE_ENV=development
+
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=your_email@gmail.com
+SMTP_PASS=your_gmail_app_password
+SMTP_FROM=your_email@gmail.com
 ```
 
-Never commit `.env` or share its credentials. Start the backend:
+Update the MongoDB connection string and SMTP credentials according to your configuration.
+
+Start the backend development server:
 
 ```bash
 npm run dev
 ```
 
-The API health check is `http://localhost:5000/api/health`.
+The backend should run at:
 
-### 2. Frontend
+```text
+http://localhost:5000
+```
 
-Open another terminal:
+API health check:
+
+```text
+http://localhost:5000/api/health
+```
+
+### 3. Frontend Setup
+
+Open another terminal and navigate to the Frontend folder:
 
 ```bash
 cd Frontend
+```
+
+Install dependencies:
+
+```bash
 npm install
 ```
 
-Copy `Frontend/.env.example` to `Frontend/.env` if you need to change the API address. The default is `http://localhost:5000/api`.
+Create the frontend `.env` file:
+
+**Windows PowerShell:**
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Configure the API URL:
+
+```env
+VITE_API_URL=http://localhost:5000/api
+```
 
 Start the frontend:
 
@@ -66,53 +207,87 @@ Start the frontend:
 npm run dev
 ```
 
-Open the Vite URL shown in the terminal (normally `http://localhost:5173`).
+Open the local development URL displayed by Vite, normally:
 
-## Password reset email
-
-For real email delivery, configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, and `SMTP_FROM` in `Backend/.env`. The reset link expires after one hour and can be used only once. In local development without SMTP configured, the reset link is printed in the backend terminal; it is never returned in the API response. SMTP must be configured before using this feature in production.
-
-## Staff accounts
-
-Public registration always creates a Citizen account. Officer accounts are created by an authenticated administrator from the Admin Dashboard. The first trusted Admin account must be provisioned directly in the database. Do not expose public role selection or a public admin-creation endpoint.
-
-For a local development database, you can update a trusted existing account's `role` to `admin` in MongoDB Compass. Then log in with that account and assign `officer` to staff accounts as appropriate. Do not do this with an unverified account in production.
-
-## API overview
-
-| Method | Endpoint | Access | Purpose |
-|---|---|---|---|
-| POST | `/api/auth/register` | Public | Register citizen |
-| POST | `/api/auth/login` | Public | Login |
-| GET | `/api/auth/me` | Authenticated | Current user |
-| POST | `/api/auth/forgot-password` | Public | Request reset link |
-| PUT | `/api/auth/reset-password/:token` | Reset token | Reset password |
-| POST | `/api/auth/change-password` | Authenticated | Change own password |
-| POST | `/api/complaints/create` | Citizen | Create complaint |
-| GET | `/api/complaints/citizen/me` | Citizen | List own complaints |
-| GET | `/api/complaints` | Admin, Officer | Paginated complaints (officers see assigned only) |
-| PUT | `/api/complaints/update/:id` | Admin, assigned Officer | Update status |
-| POST | `/api/complaints/:id/upload` | Complaint owner, Admin | Upload document |
-| GET | `/api/complaints/:id/document` | Complaint owner, assigned Officer, Admin | Download document |
-| GET | `/api/admin/users` | Admin | List users |
-| POST | `/api/admin/officers` | Admin | Create officer account |
-| POST | `/api/admin/department` | Admin | Create department |
-| PUT | `/api/admin/assign/:id` | Admin | Assign or unassign officer |
-| DELETE | `/api/admin/delete/:id` | Admin | Delete complaint |
-
-Send the login token on protected requests as:
-
-```http
-Authorization: Bearer YOUR_JWT_TOKEN
+```text
+http://localhost:5173
 ```
 
-## File upload rules
+## Database Configuration
 
-Only PDF, JPEG and PNG uploads up to 5 MB are accepted. Uploaded files are not exposed through a public static directory; downloads pass through an authorization check.
+The application uses MongoDB with Mongoose for database operations.
 
-## Notes
+You can use either:
 
-- Existing MongoDB records are retained; no database drop or destructive migration is included.
-- Existing complaint document references are still supported by taking their stored basename when downloading.
-- Keep the `Backend/uploads` directory writable by the backend process.
-- The included `Backend/.env.example` and `Frontend/.env.example` are templates; create your own local `.env` files.
+- Local MongoDB installation.
+- MongoDB Atlas cloud database.
+
+Update the `MONGO_URI` variable in `Backend/.env` with your database connection string.
+
+The application connects to MongoDB when the backend starts.
+
+## SMTP Configuration
+
+Nodemailer is used for sending password-reset emails.
+
+To configure Gmail SMTP:
+
+1. Enable 2-Step Verification in your Google Account.
+2. Generate a Google App Password.
+3. Add the SMTP credentials to `Backend/.env`.
+4. Restart the backend server.
+
+Never commit your actual SMTP credentials to GitHub.
+
+SMTP configuration is optional for running the application, but it is required for email delivery.
+
+## Security
+
+The application includes security measures such as:
+
+- Password hashing.
+- JWT-based authentication.
+- Role-based authorization.
+- Protected API endpoints.
+- Complaint ownership checks.
+- File type and size validation.
+- Secure password-reset token handling.
+- Environment-based configuration.
+
+For additional security and testing information, refer to the `docs/SECURITY-AND-TESTING.md` file.
+
+## Testing
+
+Backend APIs can be tested using Postman.
+
+Recommended testing scenarios:
+
+- Citizen registration and login.
+- Officer and admin authentication.
+- Complaint creation and retrieval.
+- Officer assignment.
+- Complaint status updates.
+- Document uploads.
+- Password changes.
+- Password-reset email functionality.
+- Unauthorized API access.
+
+## Future Improvements
+
+- Deploy the application to a cloud hosting platform.
+- Add advanced complaint analytics and reporting.
+- Introduce complaint priority and escalation workflows.
+- Add real-time notifications.
+- Improve automated testing and API documentation.
+
+## Author
+
+**Your Name**
+
+M.Sc. Information Technology
+
+GitHub: https://github.com/YOUR_USERNAME
+
+---
+
+*This project was developed as a full-stack MERN application to demonstrate practical skills in frontend development, backend API development, database management, authentication, authorization, and application security.*
