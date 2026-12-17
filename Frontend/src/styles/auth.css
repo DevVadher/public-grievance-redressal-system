@@ -1,0 +1,10 @@
+.status {
+    padding: 5px 10px;
+    border-radius: 6px;
+    color: white;
+}
+  
+.pending { background: orange; }
+.inprogress { background: blue; }
+.resolved { background: green; }
+.rejected { background: red; }
